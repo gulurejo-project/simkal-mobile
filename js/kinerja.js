@@ -270,4 +270,33 @@
       }
     };
   };
+
+    // Otomatis tambahkan tombol "Lapor Kinerja" di Drawer Menu saat dibuka
+  document.addEventListener("click", (e) => {
+    // 1. Jika user klik tombol Lapor Kinerja di dalam Drawer
+    const btnMenu = e.target.closest("#btnDrawerLaporKinerja");
+    if (btnMenu) {
+      document.getElementById("btnCloseDrawer")?.click();
+      window.bukaModalKinerja();
+      return;
+    }
+
+    // 2. Saat tombol Menu (pojok kanan bawah) diklik, sisipkan tombol jika belum ada
+    if (e.target.closest("#btnOpenDrawer")) {
+      setTimeout(() => {
+        const list = document.getElementById("drawerList");
+        if (!list || document.getElementById("btnDrawerLaporKinerja")) return;
+        const user = JSON.parse(localStorage.getItem("simkal_user") || "null");
+        if (!user || user.role === "warga") return;
+
+        const btn = document.createElement("button");
+        btn.id = "btnDrawerLaporKinerja";
+        btn.className = "drawer-item";
+        btn.style.cssText =
+          "width:100%;text-align:left;padding:12px 14px;border:none;border-radius:12px;background:#ecfdf5;color:#065f46;font-weight:700;font-size:14px;margin-bottom:8px;cursor:pointer;";
+        btn.textContent = "Lapor Kinerja / Dinas Luar / Izin";
+        list.prepend(btn);
+      }, 60);
+    }
+  });
 })();
