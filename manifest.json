@@ -1,0 +1,17 @@
+{
+  "name": "SIMKAL Gulurejo",
+  "short_name": "SIMKAL",
+  "description": "Aplikasi layanan dan E-Pamong Kalurahan Gulurejo, Lendah, Kulon Progo.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#006b4f",
+  "theme_color": "#006b4f",
+  "icons": [
+    {
+      "src": "assets/icon-epamong.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
