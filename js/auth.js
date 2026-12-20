@@ -16,15 +16,32 @@
     cal: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`
   };
 
+  // Helper REST API Supabase (tanpa perlu install library)
+  async function sbFetch(path, options = {}) {
+    const { supabaseUrl, supabaseAnonKey, useDummyMode } = window.APP_CONFIG || {};
+    if (useDummyMode || !supabaseUrl || !supabaseAnonKey || supabaseUrl.includes("PASTE_")) {
+      return null;
+    }
+    const res = await fetch(`${supabaseUrl}/rest/v1/${path}`, {
+      ...options,
+      headers: {
+        apikey: supabaseAnonKey,
+        Authorization: `Bearer ${supabaseAnonKey}`,
+        "Content-Type": "application/json",
+        ...(options.headers || {})
+      }
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+  }
+
   const DUMMY_BERITA = [
-    { date: "Des 2026", title: "Penyaluran Bantuan Beras Kalurahan Gulurejo", desc: "Pendistribusian berjalan lancar di Balai Kalurahan." },
-    { date: "Des 2026", title: "Jadwal Pelayanan Administrasi Akhir Tahun", desc: "Pelayanan surat mandiri tetap dibuka secara daring." },
-    { date: "Nov 2026", title: "Musyawarah Perencanaan Pembangunan Kalurahan", desc: "Rekap usulan dari seluruh Padukuhan telah dirangkum." }
+    { tanggal: "Des 2026", judul: "Penyaluran Bantuan Beras Kalurahan Gulurejo", ringkasan: "Pendistribusian berjalan lancar di Balai Kalurahan." },
+    { tanggal: "Des 2026", judul: "Jadwal Pelayanan Administrasi Akhir Tahun", ringkasan: "Pelayanan surat mandiri tetap dibuka secara daring." }
   ];
 
   const DUMMY_INFO = [
-    { date: "Aktif", title: "Jam Layanan Kantor Kalurahan", desc: "Senin–Kamis 08.00–15.00 WIB, Jumat 08.00–11.30 WIB." },
-    { date: "Info", title: "Syarat Pengajuan Surat Mandiri", desc: "Siapkan NIK & PIN Layanan Mandiri atau hubungi Dukuh." }
+    { tanggal: "Aktif", judul: "Jam Layanan Kantor Kalurahan", ringkasan: "Senin-Kamis 08.00-15.00 WIB, Jumat 08.00-11.30 WIB." }
   ];
 
   const MENU_PUBLIK = [
@@ -56,7 +73,7 @@
     toastEl.textContent = msg;
     toastEl.classList.add("show");
     clearTimeout(window.__t);
-    window.__t = setTimeout(() => toastEl.classList.remove("show"), 2200);
+    window.__t = setTimeout(() => toastEl.classList.remove("show"), 2400);
   }
 
   function applyTheme(mode) {
@@ -97,18 +114,26 @@
     document.getElementById("pageSubtitle").textContent = titles[tab][1];
   }
 
-  function renderFeed(type = "berita") {
-    const data = type === "info" ? DUMMY_INFO : DUMMY_BERITA;
+  async function renderFeed(type = "berita") {
     const list = document.getElementById("feedList");
+    let rows = null;
+    try {
+      const kat = type === "info" ? "info" : "berita";
+      rows = await sbFetch(`simkal_info?kategori=eq.${kat}&is_published=eq.true&order=created_at.desc&limit=10`);
+    } catch (e) {
+      showToast("Gagal tarik Supabase, pakai data lokal");
+    }
+
+    const data = rows && rows.length ? rows : (type === "info" ? DUMMY_INFO : DUMMY_BERITA);
     list.innerHTML = data.map(item => `
       <article class="news-card">
         <div class="news-thumb">
           <div class="thumb-icon">${ICONS.news}</div>
-          <span class="date-badge">${item.date}</span>
+          <span class="date-badge">${item.tanggal || "Terbaru"}</span>
         </div>
         <div class="news-body">
-          <h4>${item.title}</h4>
-          <p>${item.desc}</p>
+          <h4>${item.judul}</h4>
+          <p>${item.ringkasan || ""}</p>
         </div>
       </article>
     `).join("");
@@ -127,7 +152,7 @@
     `;
   }
 
-  function renderAgenda(mode = "layanan") {
+  async function renderAgenda(mode = "layanan") {
     const box = document.getElementById("agendaContainer");
     if (currentUser && currentUser.role !== "warga" && mode === "internal") {
       box.innerHTML =
@@ -136,9 +161,17 @@
       return;
     }
     if (mode === "publik") {
-      box.innerHTML =
-        renderListCard("cal", "Posyandu Lansia & Balita", "Kegiatan Kalurahan · Jadwal rutin bulanan") +
-        renderListCard("shop", "Penyaluran Bantuan Pangan", "Balai Kalurahan · Sesuai undangan");
+      let rows = null;
+      try {
+        rows = await sbFetch(`simkal_info?kategori=eq.agenda_publik&is_published=eq.true&order=tanggal.desc&limit=10`);
+      } catch (e) {}
+      if (rows && rows.length) {
+        box.innerHTML = rows.map(r => renderListCard("cal", r.judul, `${r.tanggal} · ${r.ringkasan || ""}`)).join("");
+      } else {
+        box.innerHTML =
+          renderListCard("cal", "Posyandu Lansia & Balita", "Kegiatan Kalurahan · Jadwal rutin bulanan") +
+          renderListCard("shop", "Penyaluran Bantuan Pangan", "Balai Kalurahan · Sesuai undangan");
+      }
       return;
     }
     const goLogin = `onclick="document.querySelector('[data-tab=profil]').click()"`;
@@ -153,7 +186,7 @@
     if (currentUser) {
       if (currentUser.role === "dukuh") {
         items.push(...(activeSubMode === "sidukuh" ? MENU_DUKUH : MENU_PAMONG));
-      } else if (currentUser.role === "admin" || currentUser.role === "pamong") {
+      } else if (currentUser.role === "admin" || currentUser.role === "pamong" || currentUser.role === "lurah") {
         items.push(...MENU_PAMONG);
       }
     }
@@ -194,7 +227,7 @@
       navAgendaLabel.textContent = "Layanan";
       document.getElementById("highlightTag").textContent = "INFO KALURAHAN";
       document.getElementById("highlightTitle").textContent = "Jam Layanan Kantor";
-      document.getElementById("highlightDesc").textContent = "Senin–Kamis 08.00–15.00 WIB · Jumat 08.00–11.30 WIB";
+      document.getElementById("highlightDesc").textContent = "Senin-Kamis 08.00-15.00 WIB · Jumat 08.00-11.30 WIB";
       document.getElementById("highlightBtn").textContent = "Lihat info ›";
     } else {
       loginCard.classList.add("hidden");
@@ -240,7 +273,7 @@
   );
   document.getElementById("btnAvatar").addEventListener("click", () => switchTab("profil"));
   document.getElementById("btnNotif").addEventListener("click", () => showToast("1 pengumuman aktif dari Kalurahan"));
-  document.getElementById("btnRefreshFeed").addEventListener("click", () => { renderFeed(); showToast("Data diperbarui"); });
+  document.getElementById("btnRefreshFeed").addEventListener("click", () => { renderFeed(); showToast("Memuat ulang dari Supabase..."); });
   document.getElementById("btnInstallPwa").addEventListener("click", () => showToast("Siap dipasang setelah manifest.json & sw.js aktif"));
 
   // Feed filter
@@ -272,7 +305,7 @@
     });
   });
 
-  // Dummy Login Warga
+  // Login Warga (sementara uji coba lokal sebelum sambung OpenSID)
   document.getElementById("loginFormWarga").addEventListener("submit", e => {
     e.preventDefault();
     const nik = document.getElementById("inputNik").value.trim();
@@ -285,18 +318,33 @@
     showToast("Berhasil masuk sebagai Warga");
   });
 
-  // Dummy Login Pamong / Dukuh
-  document.getElementById("loginFormPamong").addEventListener("submit", e => {
+  // Login Pamong / Dukuh (cek langsung ke tabel simkal_profiles di Supabase)
+  document.getElementById("loginFormPamong").addEventListener("submit", async e => {
     e.preventDefault();
     const u = document.getElementById("inputUser").value.trim().toLowerCase();
     const p = document.getElementById("inputPass").value.trim();
     if (!u || !p) return showToast("Lengkapi username & password");
-    const role = u.includes("dukuh") ? "dukuh" : (u.includes("admin") ? "admin" : "pamong");
-    currentUser = { role, name: u === "dukuh.uji" ? "Dukuh Uji Coba" : (u === "admin.uji" ? "Admin Kalurahan" : u), meta: `Akun ${role.toUpperCase()} · mode uji coba` };
-    localStorage.setItem("simkal_user", JSON.stringify(currentUser));
-    syncUIByUser();
-    switchTab("beranda");
-    showToast(`Berhasil masuk sebagai ${role.toUpperCase()}`);
+
+    try {
+      const rows = await sbFetch(`simkal_profiles?username=eq.${encodeURIComponent(u)}&is_active=eq.true&limit=1`);
+      if (rows && rows.length) {
+        const prof = rows[0];
+        currentUser = {
+          id: prof.id,
+          role: prof.role,
+          name: prof.nama,
+          meta: `${prof.jabatan || prof.role.toUpperCase()}${prof.padukuhan ? " · " + prof.padukuhan : ""} (Supabase)`
+        };
+        localStorage.setItem("simkal_user", JSON.stringify(currentUser));
+        syncUIByUser();
+        switchTab("beranda");
+        showToast(`Selamat datang, ${prof.nama}`);
+        return;
+      }
+      showToast("Username tidak ditemukan di simkal_profiles");
+    } catch (err) {
+      showToast("Koneksi Supabase gagal, cek config.js");
+    }
   });
 
   document.getElementById("btnSwitchMode").addEventListener("click", () => {
