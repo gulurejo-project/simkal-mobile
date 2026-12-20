@@ -12,4 +12,9 @@ window.APP_CONFIG = {
     ? "http://localhost/opensid/api-gulurejo.php" // <-- sesuaikan nama folder localhost kamu
     : "https://gulurejo-kulonprogo.desa.id/api-gulurejo.php",
   useDummyMode: false,
+
+  officeLat: -7.912127,
+  officeLng: 110.262553,
+  officeRadiusMeters: 100,
+
 };
