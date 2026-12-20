@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light" data-accent="green">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SIMKAL Gulurejo</title>
+  <meta name="theme-color" content="#065f46" />
+  <link rel="stylesheet" href="assets/app.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- HEADER -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand-row">
+          <span class="app-label">SIMKAL GULUREJO</span>
+          <span class="badge-region" id="headerBadge">Lendah · KP</span>
+        </div>
+        <div class="header-actions">
+          <button class="icon-btn" id="btnNotif" aria-label="Notifikasi">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="notif-dot" id="notifCount">1</span>
+          </button>
+          <button class="avatar-btn" id="btnAvatar" aria-label="Profil">G</button>
+        </div>
+      </div>
+      <div class="header-title-wrap">
+        <h1 id="pageTitle">Beranda</h1>
+        <p id="pageSubtitle">Informasi dan layanan Kalurahan Gulurejo</p>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="app-content">
+      <!-- TAB 1: BERANDA -->
+      <section class="tab-view active" id="view-beranda">
+        <div class="pill-tabs">
+          <button class="pill active" data-feed="berita">Berita</button>
+          <button class="pill" data-feed="info">Info</button>
+          <button class="pill" data-feed="sorotan">Sorotan</button>
+        </div>
+
+        <!-- Kartu Highlight / Aksi Cepat sesuai Role -->
+        <div class="card highlight-card" id="highlightCard">
+          <div class="highlight-body">
+            <span class="mini-tag" id="highlightTag">INFO KALURAHAN</span>
+            <h3 id="highlightTitle">Jam Layanan Kantor</h3>
+            <p id="highlightDesc">Senin–Kamis 08.00–15.00 WIB · Jumat 08.00–11.30 WIB</p>
+            <button class="btn-soft" id="highlightBtn">Lihat info &rsaquo;</button>
+          </div>
+          <div class="highlight-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+          </div>
+        </div>
+
+        <!-- Kabar Kalurahan -->
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">KABAR KALURAHAN</span>
+            <h2>Terbaru</h2>
+          </div>
+          <button class="btn-outline-sm" id="btnRefreshFeed">Muat ulang</button>
+        </div>
+
+        <div class="h-scroll" id="feedList">
+          <!-- Diisi otomatis oleh JS -->
+        </div>
+      </section>
+
+      <!-- TAB 2: LAYANAN / AGENDA -->
+      <section class="tab-view" id="view-agenda">
+        <div class="pill-tabs" id="agendaModeTabs">
+          <button class="pill active" data-agenda="layanan">Layanan Surat</button>
+          <button class="pill" data-agenda="publik">Agenda Publik</button>
+        </div>
+
+        <div id="agendaContainer">
+          <!-- Diisi otomatis sesuai status login -->
+        </div>
+      </section>
+
+      <!-- TAB 3: PROFIL & LOGIN 1 PINTU -->
+      <section class="tab-view" id="view-profil">
+        <!-- Form Login (tampil jika belum login) -->
+        <div class="card" id="loginCard">
+          <span class="section-kicker">SILAKAN LOGIN</span>
+          <div class="role-tabs">
+            <button class="role-tab active" data-login-mode="warga">Warga</button>
+            <button class="role-tab" data-login-mode="pamong">Pamong / Dukuh</button>
+          </div>
+
+          <form id="loginFormWarga">
+            <label class="field-label">NIK</label>
+            <input type="text" id="inputNik" class="field-input" maxlength="16" placeholder="Masukkan 16 digit NIK" inputmode="numeric" />
+            <label class="field-label">PIN</label>
+            <input type="password" id="inputPin" class="field-input" placeholder="Masukkan PIN layanan mandiri" />
+            <button type="submit" class="btn-primary">Masuk sebagai Warga</button>
+            <p class="helper-note">Uji coba: NIK <b>3401010101010001</b> · PIN <b>123456</b></p>
+          </form>
+
+          <form id="loginFormPamong" class="hidden">
+            <label class="field-label">Username</label>
+            <input type="text" id="inputUser" class="field-input" placeholder="Contoh: dukuh.uji / admin.uji" />
+            <label class="field-label">Password</label>
+            <input type="password" id="inputPass" class="field-input" placeholder="Masukkan password" />
+            <button type="submit" class="btn-primary">Masuk sebagai Pamong</button>
+            <p class="helper-note">Uji coba: <b>dukuh.uji</b> / <b>admin.uji</b> · pass: <b>123456</b></p>
+          </form>
+        </div>
+
+        <!-- Kartu Profil Aktif (tampil setelah login) -->
+        <div class="card hidden" id="profileActiveCard">
+          <span class="section-kicker" id="profileRoleLabel">WARGA</span>
+          <h3 id="profileName">-</h3>
+          <p class="muted" id="profileMeta">-</p>
+          <div id="roleSwitchWrap" class="hidden">
+            <button class="btn-soft-full" id="btnSwitchMode">Pindah Mode: E-Pamong ↔ SIDUKUH</button>
+          </div>
+          <button class="btn-danger-outline" id="btnLogout">Keluar (Logout)</button>
+        </div>
+
+        <!-- Pengaturan Tema & Warna -->
+        <div class="card">
+          <span class="section-kicker">TEMA APLIKASI</span>
+          <h3>Mode layar</h3>
+          <div class="segmented" id="themeSelector">
+            <button class="seg-btn active" data-set-theme="auto">Ikuti HP</button>
+            <button class="seg-btn" data-set-theme="light">Terang</button>
+            <button class="seg-btn" data-set-theme="dark">Gelap</button>
+          </div>
+
+          <span class="section-kicker mt-16">WARNA UTAMA</span>
+          <div class="accent-grid" id="accentSelector">
+            <button class="accent-btn active" data-set-accent="green"><span class="dot green"></span>Hijau</button>
+            <button class="accent-btn" data-set-accent="plum"><span class="dot plum"></span>Plum</button>
+            <button class="accent-btn" data-set-accent="teal"><span class="dot teal"></span>Teal</button>
+            <button class="accent-btn" data-set-accent="blue"><span class="dot blue"></span>Biru</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <span class="section-kicker">PASANG APLIKASI</span>
+          <h3>Instal di Perangkat</h3>
+          <p class="muted">Tambahkan SIMKAL Gulurejo ke layar utama HP untuk akses cepat.</p>
+          <button class="btn-outline-full" id="btnInstallPwa">Instal aplikasi</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- FLOATING BOTTOM NAV -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-tab="beranda">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
+        <span>Beranda</span>
+      </button>
+      <button class="nav-item" data-tab="agenda">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span id="navAgendaLabel">Layanan</span>
+      </button>
+      <button class="nav-item" data-tab="profil">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Profil</span>
+      </button>
+      <button class="nav-item" id="btnOpenDrawer">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        <span>Menu</span>
+      </button>
+    </nav>
+
+    <!-- SLIDE-OVER DRAWER MENU -->
+    <div class="drawer-backdrop" id="drawerBackdrop"></div>
+    <aside class="drawer" id="menuDrawer">
+      <div class="drawer-head">
+        <div>
+          <h2>Menu Utama</h2>
+          <p class="muted">Layanan dan informasi Kalurahan</p>
+        </div>
+        <button class="close-btn" id="btnCloseDrawer">&times;</button>
+      </div>
+      <div class="drawer-list" id="drawerList">
+        <!-- Diisi otomatis sesuai role -->
+      </div>
+      <button class="btn-soft-full" id="btnCloseDrawerBottom">Tutup menu</button>
+    </aside>
+
+    <!-- TOAST RINGKAS -->
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>
