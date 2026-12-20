@@ -69,7 +69,7 @@
     window.__t = setTimeout(() => t.classList.remove("show"), 2600);
   }
 
-  // Fungsi utama yang dipanggil saat tombol Presensi diklik
+  // Fungsi utama presensi
   window.bukaModalPresensi = async function (tipe = "masuk") {
     const user = JSON.parse(localStorage.getItem("simkal_user") || "null");
     if (!user || user.role === "warga") {
@@ -97,7 +97,7 @@
         profile_id: user.id || null,
         username: user.username || user.name,
         nama: user.name,
-        tipe: tipe, // 'masuk' | 'pulang'
+        tipe: tipe,
         latitude: pos.lat,
         longitude: pos.lng,
         jarak_meter: jarak,
@@ -127,17 +127,14 @@
     }
   };
 
-  // Sambungkan tombol di kartu highlight Beranda
-  document.addEventListener("DOMContentLoaded", () => {
-    const btn = document.getElementById("highlightBtn");
-    if (btn) {
-      btn.addEventListener("click", () => {
-        const user = JSON.parse(localStorage.getItem("simkal_user") || "null");
-        if (user && user.role !== "warga") {
-          const isPulang = btn.textContent.toLowerCase().includes("pulang");
-          window.bukaModalPresensi(isPulang ? "pulang" : "masuk");
-        }
-      });
+  // Langsung pasang listener tanpa menunggu DOMContentLoaded
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("#highlightBtn");
+    if (!btn) return;
+    const user = JSON.parse(localStorage.getItem("simkal_user") || "null");
+    if (user && user.role !== "warga") {
+      const isPulang = btn.textContent.toLowerCase().includes("pulang");
+      window.bukaModalPresensi(isPulang ? "pulang" : "masuk");
     }
   });
 })();
