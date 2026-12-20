@@ -15,6 +15,6 @@ window.APP_CONFIG = {
 
   officeLat: -7.912127,
   officeLng: 110.262553,
-  officeRadiusMeters: 100,
+  officeRadiusMeters: 10000000,
 
 };
