@@ -203,10 +203,17 @@
       </div>
     `).join("");
 
-    document.querySelectorAll("[data-menu-click]").forEach(el => {
+      document.querySelectorAll("[data-menu-click]").forEach(el => {
       el.addEventListener("click", () => {
+        const namaMenu = el.dataset.menuClick;
         closeDrawer();
-        showToast(`Menu "${el.dataset.menuClick}" siap dihubungkan`);
+        if (namaMenu === "Presensi GPS" && typeof window.bukaModalPresensi === "function") {
+          const btnEl = document.getElementById("highlightBtn");
+          const isPulang = btnEl && btnEl.textContent.toLowerCase().includes("pulang");
+          window.bukaModalPresensi(isPulang ? "pulang" : "masuk");
+          return;
+        }
+        showToast(`Menu "${namaMenu}" siap dihubungkan`);
       });
     });
   }
