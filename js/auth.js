@@ -2,6 +2,20 @@
   let currentUser = JSON.parse(localStorage.getItem("simkal_user") || "null");
   let activeSubMode = "sidukuh"; // khusus Dukuh: 'sidukuh' | 'epamong'
 
+  const ICONS = {
+    news: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8z"/></svg>`,
+    doc: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`,
+    users: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+    scale: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1ZM2 16l3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10M12 3v18M3 7h18"/></svg>`,
+    build: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/></svg>`,
+    chart: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>`,
+    shop: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l1.5-5h15L21 9M5 9v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/></svg>`,
+    alert: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
+    pin: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`,
+    check: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>`,
+    cal: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`
+  };
+
   const DUMMY_BERITA = [
     { date: "Des 2026", title: "Penyaluran Bantuan Beras Kalurahan Gulurejo", desc: "Pendistribusian berjalan lancar di Balai Kalurahan." },
     { date: "Des 2026", title: "Jadwal Pelayanan Administrasi Akhir Tahun", desc: "Pelayanan surat mandiri tetap dibuka secara daring." },
@@ -14,27 +28,27 @@
   ];
 
   const MENU_PUBLIK = [
-    { title: "Kabar Kalurahan", desc: "Berita dan pengumuman terbaru" },
-    { title: "Layanan Surat", desc: "Syarat & pengajuan surat mandiri" },
-    { title: "Pamong Kalurahan", desc: "Lurah, Carik, Jagabaya, Ulu-ulu, Dukuh" },
-    { title: "Produk Hukum", desc: "Perkal, Perkallur, dan SK Lurah" },
-    { title: "Pembangunan", desc: "Progres kegiatan fisik kalurahan" },
-    { title: "Keuangan (APBKal)", desc: "Ringkasan transparansi anggaran" },
-    { title: "UMKM / Lapak Warga", desc: "Produk warga Gulurejo" },
-    { title: "Pengaduan", desc: "Lapor dan pantau tindak lanjut" }
+    { icon: "news", title: "Kabar Kalurahan", desc: "Berita dan pengumuman terbaru" },
+    { icon: "doc", title: "Layanan Surat", desc: "Syarat & pengajuan surat mandiri" },
+    { icon: "users", title: "Pamong Kalurahan", desc: "Lurah, Carik, Jagabaya, Ulu-ulu, Dukuh" },
+    { icon: "scale", title: "Produk Hukum", desc: "Perkal, Perkallur, dan SK Lurah" },
+    { icon: "build", title: "Pembangunan", desc: "Progres kegiatan fisik kalurahan" },
+    { icon: "chart", title: "Keuangan (APBKal)", desc: "Ringkasan transparansi anggaran" },
+    { icon: "shop", title: "UMKM / Lapak Warga", desc: "Produk warga Gulurejo" },
+    { icon: "alert", title: "Pengaduan", desc: "Lapor dan pantau tindak lanjut" }
   ];
 
   const MENU_PAMONG = [
-    { title: "Presensi GPS", desc: "Absen masuk/pulang radius kantor" },
-    { title: "Lapor Kinerja Harian", desc: "Catatan aktivitas & tukin" },
-    { title: "Izin / Dinas Luar", desc: "Pengajuan & approval Lurah" },
-    { title: "Agenda Disposisi", desc: "Surat masuk & undangan" }
+    { icon: "pin", title: "Presensi GPS", desc: "Absen masuk/pulang radius kantor" },
+    { icon: "check", title: "Lapor Kinerja Harian", desc: "Catatan aktivitas & tukin" },
+    { icon: "cal", title: "Izin / Dinas Luar", desc: "Pengajuan & approval Lurah" },
+    { icon: "doc", title: "Agenda Disposisi", desc: "Surat masuk & undangan" }
   ];
 
   const MENU_DUKUH = [
-    { title: "Input PAMPID", desc: "Lahir, mati, pindah, datang" },
-    { title: "Pengurus RW / RT", desc: "Data ketua RW/RT & kontak WA" },
-    { title: "Validasi Surat Warga", desc: "Cek pengajuan dari padukuhan" }
+    { icon: "users", title: "Input PAMPID", desc: "Lahir, mati, pindah, datang" },
+    { icon: "users", title: "Pengurus RW / RT", desc: "Data ketua RW/RT & kontak WA" },
+    { icon: "check", title: "Validasi Surat Warga", desc: "Cek pengajuan dari padukuhan" }
   ];
 
   const toastEl = document.getElementById("toast");
@@ -88,34 +102,50 @@
     const list = document.getElementById("feedList");
     list.innerHTML = data.map(item => `
       <article class="news-card">
-        <span class="date">${item.date}</span>
-        <h4>${item.title}</h4>
-        <p>${item.desc}</p>
+        <div class="news-thumb">
+          <div class="thumb-icon">${ICONS.news}</div>
+          <span class="date-badge">${item.date}</span>
+        </div>
+        <div class="news-body">
+          <h4>${item.title}</h4>
+          <p>${item.desc}</p>
+        </div>
       </article>
     `).join("");
+  }
+
+  function renderListCard(iconKey, title, desc, onclickAttr = "") {
+    return `
+      <div class="list-item" ${onclickAttr}>
+        <div class="item-icon">${ICONS[iconKey] || ICONS.doc}</div>
+        <div class="item-text">
+          <h4>${title}</h4>
+          <p>${desc}</p>
+        </div>
+        <span class="item-chevron">&rsaquo;</span>
+      </div>
+    `;
   }
 
   function renderAgenda(mode = "layanan") {
     const box = document.getElementById("agendaContainer");
     if (currentUser && currentUser.role !== "warga" && mode === "internal") {
-      box.innerHTML = `
-        <div class="list-item"><div><h4>Undangan Rapat Kapanewon</h4><p>Surat Masuk · Besok 09.00 WIB</p></div></div>
-        <div class="list-item"><div><h4>Monitoring Padukuhan</h4><p>Surat Tugas · Minggu ini</p></div></div>
-      `;
+      box.innerHTML =
+        renderListCard("cal", "Undangan Rapat Kapanewon", "Surat Masuk · Besok 09.00 WIB") +
+        renderListCard("doc", "Monitoring Padukuhan", "Surat Tugas · Minggu ini");
       return;
     }
     if (mode === "publik") {
-      box.innerHTML = `
-        <div class="list-item"><div><h4>Posyandu Lansia & Balita</h4><p>Kegiatan Kalurahan · Jadwal rutin bulanan</p></div></div>
-        <div class="list-item"><div><h4>Penyaluran Bantuan Pangan</h4><p>Balai Kalurahan · Sesuai undangan</p></div></div>
-      `;
+      box.innerHTML =
+        renderListCard("cal", "Posyandu Lansia & Balita", "Kegiatan Kalurahan · Jadwal rutin bulanan") +
+        renderListCard("shop", "Penyaluran Bantuan Pangan", "Balai Kalurahan · Sesuai undangan");
       return;
     }
-    box.innerHTML = `
-      <div class="list-item" onclick="document.querySelector('[data-tab=profil]').click()"><div><h4>Surat Keterangan Usaha (SKU)</h4><p>Ajukan mandiri · butuh login NIK</p></div><span>&rsaquo;</span></div>
-      <div class="list-item" onclick="document.querySelector('[data-tab=profil]').click()"><div><h4>Surat Keterangan Tidak Mampu</h4><p>Ajukan mandiri · verifikasi Dukuh</p></div><span>&rsaquo;</span></div>
-      <div class="list-item" onclick="document.querySelector('[data-tab=profil]').click()"><div><h4>Surat Keterangan Domisili</h4><p>Ajukan mandiri · proses kantor</p></div><span>&rsaquo;</span></div>
-    `;
+    const goLogin = `onclick="document.querySelector('[data-tab=profil]').click()"`;
+    box.innerHTML =
+      renderListCard("doc", "Surat Keterangan Usaha (SKU)", "Ajukan mandiri · butuh login NIK", goLogin) +
+      renderListCard("users", "Surat Keterangan Tidak Mampu", "Ajukan mandiri · verifikasi Dukuh", goLogin) +
+      renderListCard("pin", "Surat Keterangan Domisili", "Ajukan mandiri · proses kantor", goLogin);
   }
 
   function renderDrawer() {
@@ -131,8 +161,12 @@
 
     document.getElementById("drawerList").innerHTML = items.map(i => `
       <div class="list-item" data-menu-click="${i.title}">
-        <div><h4>${i.title}</h4><p>${i.desc}</p></div>
-        <span>&rsaquo;</span>
+        <div class="item-icon">${ICONS[i.icon] || ICONS.doc}</div>
+        <div class="item-text">
+          <h4>${i.title}</h4>
+          <p>${i.desc}</p>
+        </div>
+        <span class="item-chevron">&rsaquo;</span>
       </div>
     `).join("");
 
