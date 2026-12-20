@@ -1,9 +1,15 @@
+const isLocal =
+  window.location.hostname === "localhost" ||
+  window.location.hostname === "127.0.0.1";
+
 window.APP_CONFIG = {
   appName: "SIMKAL Gulurejo",
   region: "Lendah · KP",
-  // Isi nanti saat sudah masuk Tahap 2 (Supabase & OpenSID)
-  supabaseUrl: "",
-  supabaseAnonKey: "",
-  opensidApiUrl: "https://gulurejo.desa.id/api-gulurejo.php",
-  useDummyMode: true,
+  supabaseUrl: "https://ketqjwhbbkldycgdmtxw.supabase.co/rest/v1/",
+  supabaseAnonKey: "sb_publishable_TmzvUwBhW80QnD_uJic99g_3zYAK_0e",
+  // Otomatis pakai localhost saat uji coba di PC, dan pakai domain asli saat online
+  opensidApiUrl: isLocal
+    ? "http://localhost/opensid/api-gulurejo.php" // <-- sesuaikan nama folder localhost kamu
+    : "https://gulurejo-kulonprogo.desa.id/api-gulurejo.php",
+  useDummyMode: false,
 };
