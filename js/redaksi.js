@@ -463,21 +463,23 @@
       try {
         const res = await fetch(endpoint, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
             judul: judulEl.value.trim() || item.judul_awal,
-            keterangan: item.keterangan_awal,
+            keterangan: editorEl.innerText.trim() || item.keterangan_awal,
             padukuhan: item.padukuhan || "Kalurahan Gulurejo",
             kategori: document.getElementById("oaKategori").value
           })
         });
         const data = await res.json();
+        if (data.error) throw new Error(data.error);
         if (data.judul) judulEl.value = data.judul;
         if (data.isi) editorEl.innerHTML = data.isi;
         judulEl.oninput();
         editorEl.oninput();
         showToast("Draf 5W+1H berhasil dibuat oleh AI!");
       } catch (err) {
+        console.error(err);
         showToast("Gagal memanggil AI: " + (err.message || err));
       }
       btn.disabled = false;
