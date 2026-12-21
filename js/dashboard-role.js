@@ -55,6 +55,13 @@
 
     const existing = document.getElementById("pamongCockpit");
 
+    // Sembunyikan konten publik (Berita/Info warga) saat mode Pamong/Dukuh
+    const publicEls = beranda.querySelectorAll(".pill-tabs, #highlightCard, .section-head, #feedList");
+    const isPamong = user && user.role !== "warga";
+    publicEls.forEach((el) => {
+      el.style.display = isPamong ? "none" : "";
+    });
+
     // Jika belum login atau warga -> kembalikan tampilan publik
     if (!user || user.role === "warga") {
       if (existing) existing.remove();
