@@ -480,7 +480,7 @@
         showToast("Draf 5W+1H berhasil dibuat oleh AI!");
       } catch (err) {
         console.error(err);
-        showToast("Gagal memanggil AI: " + (err.message || err));
+        alert("Error AI:\n" + (err.message || err));
       }
       btn.disabled = false;
       btn.textContent = "Bantuan AI (5W+1H)";
