@@ -318,4 +318,14 @@
 
   // Expose untuk refresh manual setelah presensi/lapor kinerja selesai
   window.refreshDashboardPamong = renderDashboardPamong;
+
+  // Pantau perubahan status login/logout di localStorage secara otomatis
+  let lastUserKey = localStorage.getItem("simkal_user") || "";
+  setInterval(() => {
+    const currentKey = localStorage.getItem("simkal_user") || "";
+    if (currentKey !== lastUserKey) {
+      lastUserKey = currentKey;
+      renderDashboardPamong();
+    }
+  }, 300);
 })();
