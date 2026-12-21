@@ -16,5 +16,6 @@ window.APP_CONFIG = {
   officeLat: -7.912127,
   officeLng: 110.262553,
   officeRadiusMeters: 10000000,
+  aiEndpoint: "https://script.google.com/macros/s/AKfycbz189Jk51cHZ4cT-PQKM_2L614iGXGplPPgunFZ_wC7nPO1UsLxoqlIx-1Yej4Yf7_qjw/exec",
 
 };
